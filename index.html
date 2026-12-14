@@ -167,13 +167,6 @@
                                      onerror="handleAvatarFallback(this)"
                                      alt="عبدالرحمن علي حسين محزري" 
                                      class="w-full h-full object-cover object-top rounded-full group-hover:scale-105 transition-transform duration-500">
-                                
-                                <!-- زر سريع لتغيير أو رفع الصورة الشخصية مباشرة -->
-                                <label for="quick-avatar-upload" title="تغيير الصورة الشخصية / Change Photo" class="absolute bottom-4 left-1/2 -translate-x-1/2 px-3.5 py-2 rounded-full bg-slate-900/85 hover:bg-cyan-500 text-white backdrop-blur-md flex items-center gap-1.5 cursor-pointer shadow-lg transition-all opacity-90 hover:opacity-100 text-xs font-bold">
-                                    <i class="fa-solid fa-camera"></i>
-                                    <span data-i18n="btn_change_photo">تغيير الصورة</span>
-                                </label>
-                                <input type="file" id="quick-avatar-upload" accept="image/*" class="hidden">
                             </div>
 
                             <!-- شارة عائمة -->
@@ -425,7 +418,6 @@
                     mob_contact: "6. تواصل معي",
                     btn_direct_call: "اتصال مباشر",
                     btn_browse_exp: "استعراض الخبرات",
-                    btn_change_photo: "تغيير الصورة",
                     badge_ai_spec: "تخصص الذكاء الاصطناعي",
                     badge_gpa: "معدل 4.68 / 5.00",
                     about_tag: "تعريف عني",
@@ -474,7 +466,6 @@
                     mob_contact: "6. Contact",
                     btn_direct_call: "Direct Call",
                     btn_browse_exp: "View Experience",
-                    btn_change_photo: "Change Photo",
                     badge_ai_spec: "Artificial Intelligence Track",
                     badge_gpa: "GPA: 4.68 / 5.00",
                     about_tag: "About Me",
@@ -735,6 +726,11 @@
 
             // صورة بديلة أنيقة في حال عدم وجود ملف profile.jpg محلياً بعد
             function handleAvatarFallback(img) {
+                if (!img.dataset.triedJpeg) {
+                    img.dataset.triedJpeg = 'true';
+                    img.src = 'profile.jpeg';
+                    return;
+                }
                 if (!img.dataset.fallbackTried) {
                     img.dataset.fallbackTried = 'true';
                     img.src = 'https://placehold.co/500x500/0f172a/22d3ee?text=Abdulrahman+Mahzari';
@@ -1054,44 +1050,6 @@
                         renderSkills(btn.dataset.filter);
                     });
                 });
-
-                // رفع الصورة الشخصية مباشرة من الواجهة الرئيسية
-                document.getElementById('quick-avatar-upload').addEventListener('change', (e) => {
-                    handleImageUpload(e.target.files[0], (dataUrl) => {
-                        portfolioData.avatar = dataUrl;
-                        localStorage.setItem('abdulrahman_bilingual_v2', JSON.stringify(portfolioData));
-                        renderAll();
-                        showToast(currentLang === 'ar' 
-                            ? 'تم تحديث الصورة الشخصية بنجاح!' 
-                            : 'Profile photo updated successfully!');
-                    });
-                });
-            }
-
-            // ضغط الصورة وتحويلها لتعمل داخل ملف HTML واحد بسلاسة
-            function handleImageUpload(file, callback) {
-                if (!file) return;
-                const reader = new FileReader();
-                reader.onload = (event) => {
-                    const img = new Image();
-                    img.onload = () => {
-                        const canvas = document.createElement('canvas');
-                        const maxDim = 600;
-                        let w = img.width;
-                        let h = img.height;
-                        if (w > maxDim || h > maxDim) {
-                            if (w > h) { h = Math.round((h * maxDim) / w); w = maxDim; }
-                            else { w = Math.round((w * maxDim) / h); h = maxDim; }
-                        }
-                        canvas.width = w;
-                        canvas.height = h;
-                        const ctx = canvas.getContext('2d');
-                        ctx.drawImage(img, 0, 0, w, h);
-                        callback(canvas.toDataURL('image/jpeg', 0.85));
-                    };
-                    img.src = event.target.result;
-                };
-                reader.readAsDataURL(file);
             }
 
             function copyPhoneNumber() {
